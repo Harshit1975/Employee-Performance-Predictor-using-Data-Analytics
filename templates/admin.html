@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Employee Performance Predictor</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
+    <style>
+        .admin-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+        .admin-card {
+            padding: 1.5rem;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+            background: white;
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+        }
+        .admin-card h3 {
+            margin-top: 0;
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        .admin-table th, .admin-table td {
+            padding: 0.85rem 1rem;
+            border-bottom: 1px solid #edf2f7;
+            text-align: left;
+        }
+        .admin-table th {
+            background: #f7fafc;
+            font-weight: 700;
+        }
+        .form-inline {
+            display: grid;
+            grid-template-columns: minmax(180px, 1fr) 1fr auto;
+            gap: 0.75rem;
+            align-items: center;
+        }
+        .form-inline input,
+        .form-inline select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid #cbd5e0;
+            border-radius: 12px;
+            background: #fff;
+        }
+        .form-inline button {
+            padding: 0.75rem 1rem;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Employee Performance Predictor</h1>
+            <nav>
+                <a href="/dashboard">Dashboard</a>
+                <a href="/predict">Predict Performance</a>
+                <a href="/insights">Insights</a>
+                <a href="/bulk-upload">Bulk Upload</a>
+                <a href="/search-predictions">Search</a>
+                <a href="/audit-logs">Audit Logs</a>
+                <a href="/profile">Profile</a>
+                <a href="/logout">Logout</a>
+            </nav>
+        </div>
+    </header>
+    <main class="container">
+        <section class="dashboard">
+            <div class="dashboard-hero">
+                <div class="hero-copy">
+                    <p class="eyebrow">Admin Control Center</p>
+                    <h2>Manage users, roles, and system compliance.</h2>
+                    <p class="hero-description">As an administrator, you can assign roles, map departments, review audit logs, and keep the HR analytics platform enterprise-ready.</p>
+                </div>
+                <div class="hero-metrics">
+                    <article class="metric-card">
+                        <span>Total Users</span>
+                        <strong>{{ all_users|length }}</strong>
+                    </article>
+                    <article class="metric-card">
+                        <span>Saved Predictions</span>
+                        <strong>{{ total_predictions }}</strong>
+                    </article>
+                    <article class="metric-card">
+                        <span>Audit Events</span>
+                        <strong>{{ total_audits }}</strong>
+                    </article>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top: 1.5rem;">
+                <h3>User Management</h3>
+                <p>Update roles and departments for platform access control.</p>
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Username</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Department</th>
+                            <th>Active</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for member in all_users %}
+                        <tr>
+                            <td>{{ member.username }}</td>
+                            <td>{{ member.email }}</td>
+                            <td>{{ member.role }}</td>
+                            <td>{{ member.department or 'Not assigned' }}</td>
+                            <td>{{ 'Yes' if member.is_active else 'No' }}</td>
+                            <td>
+                                <form class="form-inline" action="/admin/update-user-role" method="post">
+                                    <input type="hidden" name="user_id" value="{{ member.id }}">
+                                    <select name="new_role" required>
+                                        {% for role in roles %}
+                                        <option value="{{ role }}" {% if role == member.role %}selected{% endif %}>{{ role }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <input type="text" name="department" value="{{ member.department or '' }}" placeholder="Department">
+                                    <button type="submit">Save</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 Employee Performance Predictor. All rights reserved.</p>
+        </div>
+    </footer>
+</body>
+</html>

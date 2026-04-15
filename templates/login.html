@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Employee Performance Predictor</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Employee Performance Predictor</h1>
+            <nav>
+                <a href="/">Home</a>
+                <a href="/register">Register</a>
+            </nav>
+        </div>
+    </header>
+    <main class="container">
+        <section class="form-section">
+            <h2>Welcome back</h2>
+            <p class="auth-subtitle">Sign in to access the Employee Performance Predictor dashboard, analytics, and workforce insights.</p>
+            {% if error %}
+            <p class="error">{{ error }}</p>
+            {% endif %}
+            <form action="/login" method="post">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" required>
+                
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required>
+                
+                <button type="submit">Login</button>
+            </form>
+            <p class="form-footer">New here? <a href="/register">Create an account</a></p>
+        </section>
+    </main>
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 Employee Performance Predictor. All rights reserved.</p>
+        </div>
+    </footer>
+</body>
+</html>

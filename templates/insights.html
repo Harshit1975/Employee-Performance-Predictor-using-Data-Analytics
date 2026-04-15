@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Insights - Employee Performance Predictor</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Employee Performance Predictor</h1>
+            <nav>
+                <a href="/dashboard">Dashboard</a>
+                <a href="/predict">Predict Performance</a>
+                <a href="/insights">Insights</a>
+                <a href="/profile">Profile</a>
+                <a href="/logout">Logout</a>
+            </nav>
+        </div>
+    </header>
+    <main class="container">
+        <section class="insights">
+            <div class="insights-header">
+                <div>
+                    <p class="eyebrow">HR Insights</p>
+                    <h2>Analytics & workforce performance overview</h2>
+                    <p class="section-subtitle">Explore patterns, team distribution, and performance band trends with actionable enterprise reports.</p>
+                </div>
+                <div class="insights-actions">
+                    <input type="search" placeholder="Search employee, department, or metric" aria-label="Search insights">
+                    <a href="#" class="btn btn-primary">Export Report</a>
+                </div>
+            </div>
+
+            {% if insights %}
+            <div class="insights-dashboard">
+                <div class="insights-summary">
+                    <div class="card">
+                        <h3>Employee Overview</h3>
+                        <p>Total Employees: <strong>{{ insights.total_employees }}</strong></p>
+                        <p>Average Age: <strong>{{ "%.1f"|format(insights.avg_age) }}</strong></p>
+                        <p>Average Experience: <strong>{{ "%.1f"|format(insights.avg_experience) }} years</strong></p>
+                    </div>
+                    <div class="card">
+                        <h3>Key Metrics</h3>
+                        <p>High Performers: <strong>{{ insights.performance_counts.get('High', 0) }}</strong></p>
+                        <p>Medium Performers: <strong>{{ insights.performance_counts.get('Medium', 0) }}</strong></p>
+                        <p>Low Performers: <strong>{{ insights.performance_counts.get('Low', 0) }}</strong></p>
+                    </div>
+                </div>
+
+                <div class="insights-data">
+                    <div class="card chart-card">
+                        <h3>Performance Band Distribution</h3>
+                        <canvas id="performanceChart"></canvas>
+                        <ul>
+                            {% for band, count in insights.performance_counts.items() %}
+                            <li>{{ band }}: {{ count }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    <div class="card chart-card">
+                        <h3>Department Distribution</h3>
+                        <canvas id="departmentChart"></canvas>
+                        <ul>
+                            {% for dept, count in insights.department_counts.items() %}
+                            <li>{{ dept }}: {{ count }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+                <div class="insights-data" style="margin-top: 1.5rem;">
+                    <div class="card chart-card">
+                        <h3>Salary by Job Level</h3>
+                        <ul>
+                            {% for level, salary in insights.salary_by_level.items() %}
+                            <li>{{ level }}: <strong>${{ "%.0f"|format(salary) }}</strong></li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    <div class="card chart-card">
+                        <h3>Department Performance</h3>
+                        <ul>
+                            {% for dept, breakdown in insights.department_performance.items() %}
+                            <li><strong>{{ dept }}</strong> — High: {{ breakdown.High or 0 }}, Medium: {{ breakdown.Medium or 0 }}, Low: {{ breakdown.Low or 0 }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="card">
+                <p>No data available. Please run the main script to generate synthetic data.</p>
+            </div>
+            {% endif %}
+        </section>
+    </main>
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 Employee Performance Predictor. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+    {% if insights %}
+    const performanceCounts = {{ insights.performance_counts | tojson | safe }};
+    const departmentCounts = {{ insights.department_counts | tojson | safe }};
+
+    const perfCtx = document.getElementById('performanceChart');
+    if (perfCtx) {
+        new Chart(perfCtx, {
+            type: 'doughnut',
+            data: {
+                labels: Object.keys(performanceCounts),
+                datasets: [{
+                    data: Object.values(performanceCounts),
+                    backgroundColor: ['#667eea', '#8e7bff', '#c7d0ff'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { position: 'bottom' }
+                }
+            }
+        });
+    }
+
+    const deptCtx = document.getElementById('departmentChart');
+    if (deptCtx) {
+        new Chart(deptCtx, {
+            type: 'bar',
+            data: {
+                labels: Object.keys(departmentCounts),
+                datasets: [{
+                    label: 'Employees',
+                    data: Object.values(departmentCounts),
+                    backgroundColor: '#667eea',
+                    borderRadius: 12,
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { precision: 0 }
+                    }
+                },
+                plugins: {
+                    legend: { display: false }
+                }
+            }
+        });
+    }
+    {% endif %}
+    </script>
+</body>
+</html>

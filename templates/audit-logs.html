@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audit Logs - Employee Performance Predictor</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
+    <style>
+        .audit-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1.5rem;
+        }
+        .audit-table th,
+        .audit-table td {
+            padding: 0.85rem 1rem;
+            border-bottom: 1px solid #edf2f7;
+            text-align: left;
+            vertical-align: top;
+        }
+        .audit-table th {
+            background: #f7fafc;
+            font-weight: 700;
+        }
+        .log-badge {
+            display: inline-block;
+            padding: 0.35rem 0.75rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            background: #e2e8f0;
+            color: #1f2937;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Employee Performance Predictor</h1>
+            <nav>
+                <a href="/dashboard">Dashboard</a>
+                <a href="/predict">Predict Performance</a>
+                <a href="/insights">Insights</a>
+                <a href="/bulk-upload">Bulk Upload</a>
+                <a href="/search-predictions">Search</a>
+                <a href="/admin">Admin</a>
+                <a href="/profile">Profile</a>
+                <a href="/logout">Logout</a>
+            </nav>
+        </div>
+    </header>
+    <main class="container">
+        <section class="dashboard">
+            <div class="dashboard-hero">
+                <div class="hero-copy">
+                    <p class="eyebrow">Compliance & Audit</p>
+                    <h2>Track system activity and maintain a transparent audit trail.</h2>
+                    <p class="hero-description">Review who made predictions, changed roles, or exported reports. This helps keep the platform compliant and enterprise-ready.</p>
+                </div>
+            </div>
+            <div class="card" style="margin-top: 1.5rem; overflow-x: auto;">
+                <h3>Latest Audit Events</h3>
+                <table class="audit-table">
+                    <thead>
+                        <tr>
+                            <th>When</th>
+                            <th>User ID</th>
+                            <th>Action</th>
+                            <th>Details</th>
+                            <th>IP Address</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in logs %}
+                        <tr>
+                            <td>{{ log.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                            <td>{{ log.user_id }}</td>
+                            <td><span class="log-badge">{{ log.action }}</span></td>
+                            <td>{{ log.details }}</td>
+                            <td>{{ log.ip_address or 'Unknown' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 Employee Performance Predictor. All rights reserved.</p>
+        </div>
+    </footer>
+</body>
+</html>

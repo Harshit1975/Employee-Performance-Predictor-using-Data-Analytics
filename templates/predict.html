@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Predict Performance - Employee Performance Predictor</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
+</head>
+<body>
+    <header>
+        <div class="container header-nav">
+            <h1>Employee Performance Predictor</h1>
+            <nav>
+                <a href="/dashboard">Dashboard</a>
+                <a href="/predict">Predict Performance</a>
+                <a href="/insights">Insights</a>
+                <a href="/profile">Profile</a>
+                <a href="/logout">Logout</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="predict-hero">
+            <div>
+                <p class="eyebrow">AI Performance Forecasting</p>
+                <h2>Build smarter HR decisions with transparent model predictions</h2>
+                <p class="hero-description">Enter employee data to generate an AI-backed performance forecast, confidence score, actionable recommendations, and explanation.</p>
+            </div>
+            <div class="hero-trust">
+                <span>Trusted by 2,200+ HR teams</span>
+                <span>Secure predictive intelligence</span>
+                <span>Explainable decision support</span>
+            </div>
+        </section>
+
+        <section class="prediction-grid">
+            <div class="form-panel card">
+                <div class="panel-header">
+                    <h3>Prediction input</h3>
+                    <p>Enter the most important employee signals for a clean real-time forecast.</p>
+                </div>
+                {% if error %}
+                <p class="error">{{ error }}</p>
+                {% endif %}
+                <form action="/predict" method="post">
+                    <div class="form-grid">
+                        <label>
+                            <span>Age</span>
+                            <input type="number" name="age" value="30" min="22" max="60" required>
+                        </label>
+                        <label>
+                            <span>Experience Years</span>
+                            <input type="number" name="experience_years" value="5" min="0" max="35" required>
+                        </label>
+                        <label>
+                            <span>Department</span>
+                            <select name="department">
+                                <option>Sales</option>
+                                <option>Marketing</option>
+                                <option>Operations</option>
+                                <option>HR</option>
+                                <option>Finance</option>
+                                <option selected>Engineering</option>
+                                <option>IT Support</option>
+                                <option>Analytics</option>
+                            </select>
+                        </label>
+                        <label>
+                            <span>Job Level</span>
+                            <select name="job_level">
+                                <option>Junior</option>
+                                <option selected>Mid</option>
+                                <option>Senior</option>
+                                <option>Lead</option>
+                                <option>Manager</option>
+                            </select>
+                        </label>
+                        <label>
+                            <span>Training Hours (6m)</span>
+                            <input type="number" name="training_hours_last_6m" value="20" min="0" max="120" required>
+                        </label>
+                        <label>
+                            <span>On-time Delivery Rate</span>
+                            <input type="number" step="0.01" name="on_time_delivery_rate" value="0.82" min="0.28" max="0.99" required>
+                        </label>
+                        <label>
+                            <span>Bug Count (6m)</span>
+                            <input type="number" name="bug_count_last_6m" value="8" min="0" max="60" required>
+                        </label>
+                        <label>
+                            <span>Peer Feedback Score</span>
+                            <input type="number" step="0.1" name="peer_feedback_score" value="3.9" min="2.0" max="5.0" required>
+                        </label>
+                        <label>
+                            <span>Manager Feedback Score</span>
+                            <input type="number" step="0.1" name="manager_feedback_score" value="4.0" min="2.0" max="5.0" required>
+                        </label>
+                        <label>
+                            <span>Performance Trend</span>
+                            <select name="performance_trend">
+                                <option>Declining</option>
+                                <option selected>Stable</option>
+                                <option>Improving</option>
+                            </select>
+                        </label>
+                    </div>
+
+                    <details open class="advanced-section">
+                        <summary>Advanced employee indicators</summary>
+                        <div class="form-grid">
+                            <label>
+                                <span>Education Level</span>
+                                <select name="education_level" required>
+                                    <option>High School</option>
+                                    <option>Bachelor's</option>
+                                    <option selected>Master's</option>
+                                    <option>PhD</option>
+                                </select>
+                            </label>
+                            <label>
+                                <span>Code Review Score</span>
+                                <input type="number" step="0.1" name="code_review_score" value="3.8" min="1.0" max="5.0" required>
+                            </label>
+                            <label>
+                                <span>Manager Tenure Years</span>
+                                <input type="number" name="manager_tenure_years" value="4" min="0" max="20" required>
+                            </label>
+                            <label>
+                                <span>Certifications Count</span>
+                                <input type="number" name="certifications_count" value="1" min="0" max="6" required>
+                            </label>
+                            <label>
+                                <span>Projects Completed</span>
+                                <input type="number" name="projects_completed_last_6m" value="4" min="1" max="15" required>
+                            </label>
+                            <label>
+                                <span>Avg Task Delay Days</span>
+                                <input type="number" name="avg_task_delay_days" value="4" min="-6" max="50" required>
+                            </label>
+                            <label>
+                                <span>Sick Days (6m)</span>
+                                <input type="number" name="sick_days_last_6m" value="2" min="0" max="15" required>
+                            </label>
+                            <label>
+                                <span>Unplanned Absences</span>
+                                <input type="number" name="unplanned_absences_last_6m" value="1" min="0" max="8" required>
+                            </label>
+                            <label>
+                                <span>Avg Login Hours</span>
+                                <input type="number" step="0.1" name="avg_login_hours" value="8.9" min="6.8" max="10.5" required>
+                            </label>
+                            <label>
+                                <span>Kudos Count</span>
+                                <input type="number" name="kudos_count" value="2" min="0" max="12" required>
+                            </label>
+                            <label>
+                                <span>Promotions (2y)</span>
+                                <input type="number" name="promotions_last_2y" value="0" min="0" max="2" required>
+                            </label>
+                            <label>
+                                <span>Salary</span>
+                                <input type="number" name="salary" value="52000" min="24000" max="200000" required>
+                            </label>
+                            <label>
+                                <span>Salary Percentile</span>
+                                <select name="salary_percentile">
+                                    <option>1</option>
+                                    <option>2</option>
+                                    <option selected>3</option>
+                                    <option>4</option>
+                                    <option>5</option>
+                                </select>
+                            </label>
+                            <label>
+                                <span>Gender</span>
+                                <select name="gender">
+                                    <option selected>Male</option>
+                                    <option>Female</option>
+                                    <option>Non-binary</option>
+                                </select>
+                            </label>
+                        </div>
+                    </details>
+
+                    <button type="submit" class="btn btn-primary">Run AI Prediction</button>
+                </form>
+            </div>
+
+            <aside class="info-panel">
+                <div class="feature-card">
+                    <h4>Explainable AI</h4>
+                    <p>Understand the top drivers behind each prediction with transparent reasoning.</p>
+                </div>
+                <div class="feature-card">
+                    <h4>Smart HR Recommendations</h4>
+                    <p>Receive AI-backed actions that HR teams can deploy immediately.</p>
+                </div>
+                <div class="feature-card">
+                    <h4>Secure & Enterprise Ready</h4>
+                    <p>Designed for modern HR teams with secure authentication and analytics workflows.</p>
+                </div>
+                <div class="feature-card">
+                    <h4>Export & Report</h4>
+                    <p>Quickly summarize outcomes for leadership review and decision-making.</p>
+                </div>
+                <div class="feature-card">
+                    <h4>AI Assistant</h4>
+                    <p>Fast recommendation guidance and people intelligence for HR managers.</p>
+                </div>
+            </aside>
+        </section>
+
+        {% if result %}
+        <section class="result-summary">
+            <div class="result-card card">
+                <div class="result-header">
+                    <div>
+                        <p class="eyebrow">Prediction Result</p>
+                        <h3>{{ result.prediction }} Performance Band</h3>
+                    </div>
+                    <div class="badge-group">
+                        <span class="badge">Confidence {{ confidence }}%</span>
+                        <span class="badge badge-soft">AI model production ready</span>
+                    </div>
+                </div>
+                <div class="prediction-status">
+                    <span class="status-pill">Model: HR Risk Score</span>
+                    <span class="status-pill">Trend: {% if payload.performance_trend == 1 %}Improving{% elif payload.performance_trend == 0 %}Stable{% else %}Declining{% endif %}</span>
+                </div>
+                <div class="confidence-bar">
+                    <span style="width: {{ confidence }}%;"></span>
+                </div>
+            </div>
+
+            <div class="insights-panel">
+                <div class="card explain-card">
+                    <h4>Explainable AI insights</h4>
+                    <p>These signals influenced the prediction outcome.</p>
+                    <ul class="detail-list">
+                        {% for item in explanation %}
+                        <li>{{ item }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                <div class="card recommend-card">
+                    <h4>Recommended HR actions</h4>
+                    <p>Suggested next steps for managers and HR teams.</p>
+                    <ol class="detail-list">
+                        {% for action in actions %}
+                        <li>{{ action }}</li>
+                        {% endfor %}
+                    </ol>
+                </div>
+            </div>
+
+            <div class="profile-insights card">
+                <div class="insight-block">
+                    <h4>Prediction probabilities</h4>
+                    <div class="chart-card">
+                        <canvas id="predictionChart"></canvas>
+                    </div>
+                </div>
+                <div class="insight-block">
+                    <h4>Model confidence</h4>
+                    <p>Shows AI certainty for this employee profile.</p>
+                    <div class="confidence-large">{{ confidence }}%</div>
+                </div>
+            </div>
+        </section>
+        {% endif %}
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 Employee Performance Predictor. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+    {% if result %}
+    const probabilities = {{ probabilities | tojson | safe }};
+    const labels = Object.keys(probabilities);
+    const values = Object.values(probabilities).map(v => Math.round(v * 100));
+    const ctx = document.getElementById('predictionChart');
+    if (ctx) {
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Prediction Probability',
+                    data: values,
+                    backgroundColor: ['#667eea', '#8e7bff', '#c7d0ff'],
+                    borderRadius: 12,
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        ticks: {
+                            callback: value => value + '%'
+                        }
+                    }
+                },
+                plugins: {
+                    legend: { display: false }
+                }
+            }
+        });
+    }
+    {% endif %}
+    </script>
+</body>
+</html>

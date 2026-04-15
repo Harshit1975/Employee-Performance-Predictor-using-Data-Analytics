@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Predictions - Employee Performance Predictor</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
+    <style>
+        .search-container {
+            max-width: 1000px;
+            margin: 2rem auto;
+        }
+        .search-box {
+            display: flex;
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+        .search-box input {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border: 1px solid #cbd5e0;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        .search-box button {
+            padding: 0.75rem 1.5rem;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .predictions-grid {
+            display: grid;
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+        .prediction-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 1.5rem;
+            background: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+        .prediction-card:hover {
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
+        }
+        .prediction-info h4 {
+            margin: 0 0 0.5rem 0;
+            color: #2d3748;
+        }
+        .prediction-info p {
+            margin: 0.25rem 0;
+            font-size: 0.875rem;
+            color: #718096;
+        }
+        .prediction-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+        .badge-high {
+            background: #dcfce7;
+            color: #15803d;
+        }
+        .badge-medium {
+            background: #fef3c7;
+            color: #b45309;
+        }
+        .badge-low {
+            background: #fee2e2;
+            color: #7f1d1d;
+        }
+        .confidence-score {
+            text-align: right;
+            min-width: 80px;
+        }
+        .confidence-score strong {
+            display: block;
+            font-size: 1.25rem;
+            color: #667eea;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #718096;
+        }
+        .empty-state svg {
+            width: 64px;
+            height: 64px;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container header-nav">
+            <h1>Employee Performance Predictor</h1>
+            <nav>
+                <a href="/dashboard">Dashboard</a>
+                <a href="/predict">Predict Performance</a>
+                {% if request.session.get('role') in ['admin', 'hr_manager'] %}
+                <a href="/bulk-upload">Bulk Upload</a>
+                <a href="/search-predictions" style="font-weight: bold;">Search</a>
+                {% endif %}
+                <a href="/insights">Insights</a>
+                <a href="/profile">Profile</a>
+                <a href="/logout">Logout</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container search-container">
+        <section class="predict-hero">
+            <h2>Search Predictions</h2>
+            <p class="hero-description">Find and review your past predictions. Filter by employee name or access all prediction history.</p>
+        </section>
+
+        <div class="form-panel card">
+            <form method="get" action="/search-predictions">
+                <div class="search-box">
+                    <input type="text" name="query" placeholder="Search by employee name..." value="{{ query }}" autofocus>
+                    <button type="submit">🔍 Search</button>
+                    {% if query %}
+                    <a href="/search-predictions" class="btn" style="background: #f0f0f0; color: #333;">Clear</a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+
+        {% if predictions %}
+        <div>
+            <p style="color: #718096; margin: 1rem 0;">Found <strong>{{ predictions|length }}</strong> prediction(s)</p>
+            
+            <div class="predictions-grid">
+                {% for pred in predictions %}
+                <div class="prediction-card">
+                    <div class="prediction-info">
+                        <h4>{{ pred.employee_name or 'Unknown Employee' }}</h4>
+                        <p>Predicted on: <strong>{{ pred.created_at.strftime('%B %d, %Y at %H:%M') }}</strong></p>
+                    </div>
+                    <div style="flex: 1; text-align: center; margin: 0 1rem;">
+                        {% if pred.prediction_result == 'High' %}
+                        <span class="prediction-badge badge-high">{{ pred.prediction_result }} Performer</span>
+                        {% elif pred.prediction_result == 'Medium' %}
+                        <span class="prediction-badge badge-medium">{{ pred.prediction_result }} Performer</span>
+                        {% else %}
+                        <span class="prediction-badge badge-low">{{ pred.prediction_result }} Performer</span>
+                        {% endif %}
+                    </div>
+                    <div class="confidence-score">
+                        <strong>{{ "%.1f"|format(pred.confidence) }}%</strong>
+                        <span style="font-size: 0.75rem; color: #a0aec0;">Confidence</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10a4 4 0 018 0m-10 6H5a2 2 0 01-2-2V7a2 2 0 012-2h14a2 2 0 012 2v7a2 2 0 01-2 2h-4"></path>
+            </svg>
+            <h3>No predictions found</h3>
+            <p>{% if query %}Try adjusting your search query.{% else %}You haven't made any predictions yet. <a href="/predict">Start predicting →</a>{% endif %}</p>
+        </div>
+        {% endif %}
+    </main>
+
+    <footer style="text-align: center; padding: 2rem; color: #718096; border-top: 1px solid #e2e8f0; margin-top: 3rem;">
+        &copy; 2026 Employee Performance Predictor. All rights reserved.
+    </footer>
+</body>
+</html>

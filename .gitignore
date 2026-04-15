@@ -1,0 +1,21 @@
+# Python
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+.venv/
+
+# Data and model outputs
+data/*.csv
+models/*.pkl
+outputs/*.png
+outputs/*.csv
+
+# VS Code
+.vscode/
+
+# Local database
+users.db

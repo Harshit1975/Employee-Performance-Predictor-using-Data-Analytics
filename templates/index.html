@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Performance Predictor</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Employee Performance Predictor</h1>
+            <nav>
+                <a href="/login">Login</a>
+                <a href="/register">Register</a>
+            </nav>
+        </div>
+    </header>
+    <main class="container">
+        <section class="form-section">
+            <h2>Application Redirect</h2>
+            <p>This application now uses a secure login flow. Please sign in to continue to the dashboard.</p>
+            <div style="display:flex; gap:1rem; flex-wrap:wrap; margin-top:1.5rem;">
+                <a href="/login" class="btn btn-primary">Login</a>
+                <a href="/register" class="btn btn-secondary">Register</a>
+            </div>
+        </section>
+    </main>
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 Employee Performance Predictor. All rights reserved.</p>
+        </div>
+    </footer>
+</body>
+</html>
+                        <div class="form-group">
+                            <label for="age">Age</label>
+                            <input type="number" id="age" name="age" min="18" max="65" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="experience">Years of Experience</label>
+                            <input type="number" id="experience" name="experience" min="0" max="40" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="department">Department</label>
+                            <select id="department" name="department" required>
+                                <option value="">Select Department</option>
+                                <option value="Engineering">Engineering</option>
+                                <option value="Sales">Sales</option>
+                                <option value="Marketing">Marketing</option>
+                                <option value="HR">HR</option>
+                                <option value="Finance">Finance</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="salary">Monthly Salary ($)</label>
+                            <input type="number" id="salary" name="salary" min="2000" max="20000" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="training_hours">Training Hours (Last Year)</label>
+                            <input type="number" id="training_hours" name="training_hours" min="0" max="200" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="attendance_rate">Attendance Rate (%)</label>
+                            <input type="number" id="attendance_rate" name="attendance_rate" min="50" max="100" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="feedback_score">Manager Feedback Score (1-10)</label>
+                            <input type="number" id="feedback_score" name="feedback_score" min="1" max="10" step="0.1" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="projects_completed">Projects Completed (Last Year)</label>
+                            <input type="number" id="projects_completed" name="projects_completed" min="0" max="20" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="predict-button">Predict Performance</button>
+                </form>
+
+                <div id="predictionResult" class="prediction-result" style="display: none;">
+                    <h3>Prediction Results</h3>
+                    <div class="result-card">
+                        <div class="performance-band" id="performanceBand">High Performer</div>
+                        <div class="confidence-score" id="confidenceScore">Confidence: 85%</div>
+                        <div class="recommendations" id="recommendations">
+                            <h4>HR Recommendations:</h4>
+                            <ul>
+                                <li>Consider for promotion opportunities</li>
+                                <li>Assign leadership roles in projects</li>
+                                <li>Include in high-potential development programs</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="insights" class="insights-section">
+        <div class="container">
+            <h2 class="section-title">HR Insights & Analytics</h2>
+            <div class="insights-grid">
+                <div class="insight-card">
+                    <h3>Performance Distribution</h3>
+                    <canvas id="performanceChart"></canvas>
+                </div>
+                <div class="insight-card">
+                    <h3>Key Performance Drivers</h3>
+                    <canvas id="driversChart"></canvas>
+                </div>
+                <div class="insight-card">
+                    <h3>Department Performance</h3>
+                    <canvas id="departmentChart"></canvas>
+                </div>
+                <div class="insight-card">
+                    <h3>Model Performance</h3>
+                    <div class="model-metrics">
+                        <div class="metric">
+                            <span class="metric-value">77%</span>
+                            <span class="metric-label">Accuracy</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-value">74%</span>
+                            <span class="metric-label">Macro F1</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-value">0.81</span>
+                            <span class="metric-label">Precision</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="about" class="about-section">
+        <div class="container">
+            <h2 class="section-title">About This Project</h2>
+            <div class="about-content">
+                <div class="about-text">
+                    <h3>Employee Performance Prediction System</h3>
+                    <p>This AI-powered system predicts employee performance bands (High, Medium, Low) using machine learning algorithms trained on synthetic HR data. The model analyzes various factors including experience, training, attendance, feedback scores, and departmental performance.</p>
+
+                    <h3>Technology Stack</h3>
+                    <ul>
+                        <li><strong>Machine Learning:</strong> Scikit-learn, Logistic Regression</li>
+                        <li><strong>Data Processing:</strong> Pandas, NumPy</li>
+                        <li><strong>Visualization:</strong> Matplotlib, Seaborn</li>
+                        <li><strong>Frontend:</strong> HTML5, CSS3, JavaScript</li>
+                    </ul>
+
+                    <h3>Business Applications</h3>
+                    <ul>
+                        <li>Early identification of high performers for career development</li>
+                        <li>Proactive intervention for employees at risk of low performance</li>
+                        <li>Data-driven HR decision making</li>
+                        <li>Optimized training and development budgets</li>
+                    </ul>
+                </div>
+                <div class="about-features">
+                    <h3>Key Features</h3>
+                    <div class="feature-list">
+                        <div class="feature-item">
+                            <h4>Real-time Predictions</h4>
+                            <p>Instant performance predictions based on employee data</p>
+                        </div>
+                        <div class="feature-item">
+                            <h4>Interactive Dashboard</h4>
+                            <p>Comprehensive analytics and insights visualization</p>
+                        </div>
+                        <div class="feature-item">
+                            <h4>Professional UI</h4>
+                            <p>Modern, responsive design for all devices</p>
+                        </div>
+                        <div class="feature-item">
+                            <h4>ML-Powered</h4>
+                            <p>Advanced algorithms with 77% prediction accuracy</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 Employee Performance Predictor. Built with Python, Machine Learning & Modern Web Technologies.</p>
+        </div>
+    </footer>
+
+    <script src="static/script.js"></script>
+</body>
+</html>

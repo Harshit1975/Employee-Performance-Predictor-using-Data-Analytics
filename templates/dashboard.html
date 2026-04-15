@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Employee Performance Predictor</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Employee Performance Predictor</h1>
+            <nav>
+                <a href="/dashboard">Dashboard</a>
+                <a href="/predict">Predict Performance</a>
+                <a href="/insights">Insights</a>
+                <a href="/bulk-upload">Bulk Upload</a>
+                <a href="/search-predictions">Search</a>
+                <a href="/profile">Profile</a>
+                <a href="/logout">Logout</a>
+            </nav>
+        </div>
+    </header>
+    <main class="container">
+        <section class="dashboard">
+            <div class="dashboard-hero">
+                <div class="hero-copy">
+                    <p class="eyebrow">HR Analytics Dashboard</p>
+                    <h2>Welcome back, {{ user.username }}.</h2>
+                    <p class="hero-description">Monitor workforce performance, run employee predictions, and act on real-time HR intelligence from a centralized dashboard.</p>
+                    <div class="hero-actions">
+                        <a href="/predict" class="btn btn-primary">Run Prediction</a>
+                        <a href="/insights" class="btn btn-secondary">View Insights</a>
+                    </div>
+                </div>
+                <div class="hero-metrics">
+                    <article class="metric-card">
+                        <span>Total Employees</span>
+                        <strong>{{ insights.total_employees if insights else '—' }}</strong>
+                    </article>
+                    <article class="metric-card">
+                        <span>High Performers</span>
+                        <strong>{{ insights.high_performer_pct if insights else '—' }}%</strong>
+                    </article>
+                    <article class="metric-card">
+                        <span>Risk Employees</span>
+                        <strong>{{ insights.risk_employees if insights else '—' }}</strong>
+                    </article>
+                    <article class="metric-card">
+                        <span>Turnover Rate</span>
+                        <strong>{{ insights.turnover_rate if insights else '—' }}%</strong>
+                    </article>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="card">
+                    <h3>Performance prediction</h3>
+                    <p>Run a new employee model forecast and review AI-backed readiness scores.</p>
+                    <a href="/predict" class="btn btn-primary">Run Prediction</a>
+                </div>
+                <div class="card">
+                    <h3>Workforce insights</h3>
+                    <p>Open the analytics dashboard to explore team distribution and performance risk.</p>
+                    <a href="/insights" class="btn btn-secondary">View Insights</a>
+                </div>
+                <div class="card">
+                    <h3>People analytics</h3>
+                    <p>Monitor employee quality, feedback, and performance concentration easily.</p>
+                    <a href="/insights" class="btn btn-secondary">Explore Analytics</a>
+                </div>
+                <div class="card">
+                    <h3>Profile hub</h3>
+                    <p>Update your information and manage account settings securely.</p>
+                    <a href="/profile" class="btn btn-secondary">Manage Profile</a>
+                </div>
+            </div>
+
+            <div class="dashboard-analytics">
+                <div class="analytics-card card">
+                    <div class="panel-header">
+                        <h3>Team performance distribution</h3>
+                        <p>Live performance band metrics help you spot strengths and risks at a glance.</p>
+                    </div>
+                    <canvas id="dashboardChart"></canvas>
+                </div>
+                <div class="analytics-summary">
+                    <div class="mini-card">
+                        <span>High performer ratio</span>
+                        <strong>{{ (insights.high_performers / insights.total_employees * 100) | round(1) if insights else '—' }}%</strong>
+                    </div>
+                    <div class="mini-card">
+                        <span>Low performer focus</span>
+                        <strong>{{ insights.performance_distribution.get('Low', 0) if insights else '—' }}</strong>
+                    </div>
+                    <div class="mini-card">
+                        <span>Average salary</span>
+                        <strong>{{ insights.avg_salary if insights else '—' }}</strong>
+                    </div>
+                </div>
+            </div>
+
+            {% if insights %}
+            <section class="insights-panel">
+                <div class="insights-overview">
+                    <h3>Quick Insights</h3>
+                    <p>Snapshot of current workforce performance metrics for your team.</p>
+                    <div class="insights-list">
+                        <div class="insight-item">
+                            <span class="insight-label">Total Employees</span>
+                            <strong>{{ insights.total_employees }}</strong>
+                        </div>
+                        <div class="insight-item">
+                            <span class="insight-label">High Performers</span>
+                            <strong>{{ insights.high_performers }}</strong>
+                        </div>
+                        <div class="insight-item">
+                            <span class="insight-label">Risk Employees</span>
+                            <strong>{{ insights.risk_employees }}</strong>
+                        </div>
+                        <div class="insight-item">
+                            <span class="insight-label">Turnover Risk</span>
+                            <strong>{{ insights.turnover_rate }}%</strong>
+                        </div>
+                        <div class="insight-item">
+                            <span class="insight-label">Average Salary</span>
+                            <strong>{{ insights.avg_salary }}</strong>
+                        </div>
+                    </div>
+                </div>
+                <div class="insights-distribution">
+                    <h4>Performance Distribution</h4>
+                    <ul>
+                        {% for band, count in insights.performance_distribution.items() %}
+                        <li><span>{{ band }}</span><strong>{{ count }}</strong></li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </section>
+            {% endif %}
+        </section>
+    </main>
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 Employee Performance Predictor. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+    {% if insights %}
+    const distribution = {{ insights.performance_distribution | tojson | safe }};
+    const chartLabels = Object.keys(distribution);
+    const chartValues = Object.values(distribution);
+    const ctx = document.getElementById('dashboardChart');
+    if (ctx) {
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: chartLabels,
+                datasets: [{
+                    label: 'Employees',
+                    data: chartValues,
+                    backgroundColor: ['#667eea', '#8e7bff', '#c7d0ff'],
+                    borderRadius: 12,
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { precision: 0 }
+                    }
+                }
+            }
+        });
+    }
+    {% endif %}
+    </script>
+</body>
+</html>
