@@ -16,6 +16,19 @@ This repository is published as:
 
 ---
 
+## Output 
+
+<img width="1357" height="778" alt="Screenshot 2026-04-15 215336" src="https://github.com/user-attachments/assets/ec187248-43e4-4374-bc4e-2d123272e47e" />
+
+<img width="1383" height="872" alt="Screenshot 2026-04-15 215357" src="https://github.com/user-attachments/assets/6acefc94-ca40-49c0-8d02-6bdf73aa3a23" />
+
+<img width="1387" height="710" alt="Screenshot 2026-04-15 215430" src="https://github.com/user-attachments/assets/f55d4419-348f-415b-a08e-fc7f154ffa6b" />
+
+<img width="1371" height="640" alt="Screenshot 2026-04-15 215501" src="https://github.com/user-attachments/assets/812501a2-bfcb-4955-8722-c8275ede91d4" />
+
+<img width="1169" height="900" alt="Screenshot 2026-04-15 215550" src="https://github.com/user-attachments/assets/38bfaac0-9882-46b7-88fc-dee9e47c9a41" />
+
+
 ## 🎯 What this project includes
 
 - Secure user login and registration
